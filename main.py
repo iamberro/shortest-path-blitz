@@ -24,7 +24,13 @@ INF = 10 ** 30
 
 def main():
     in_dir = "/input"
-    name = os.listdir(in_dir)[0]
+    # Pick the case deterministically: the first .in file, sorted. The old
+    # code took os.listdir()[0], which is arbitrary when several files are
+    # present and crashes with IndexError when the directory is empty.
+    candidates = sorted(f for f in os.listdir(in_dir) if f.endswith(".in"))
+    if not candidates:
+        raise SystemExit("no .in case file found in /input")
+    name = candidates[0]
     case_id = name[:-3] if name.endswith(".in") else name.rsplit(".", 1)[0]
     with open(os.path.join(in_dir, name), "rb") as f:
         data = f.read().split()
